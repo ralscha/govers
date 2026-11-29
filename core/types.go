@@ -129,6 +129,19 @@ type Snapshot struct {
 	CommitMetadata CommitMetadata
 }
 
+// Summary formats a single-line audit entry without exposing property values.
+func (s Snapshot) Summary() string {
+	id := ""
+	if s.GlobalID != nil {
+		id = s.GlobalID.Value()
+	}
+	line := fmt.Sprintf("%s %s %s %s v%d", s.CommitMetadata.CommitDate.UTC().Format(time.RFC3339), s.CommitMetadata.Author, s.Type, id, s.Version)
+	if len(s.ChangedProperties) != 0 {
+		line += " [" + strings.Join(s.ChangedProperties, ", ") + "]"
+	}
+	return strings.Join(strings.Fields(line), " ")
+}
+
 // NewSnapshot creates a new snapshot for an object.
 func NewSnapshot(globalID GlobalID, state SnapshotState, snapshotType SnapshotType, version int64, metadata CommitMetadata) Snapshot {
 	return Snapshot{
